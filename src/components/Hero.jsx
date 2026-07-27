@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router'
 
 const Hero = () => {
     return (
@@ -31,9 +32,11 @@ const Hero = () => {
                         </div>
 
                         <div className='pt-2 sm:pt-4 flex justify-center md:justify-start gap-4'>
+                            <Link to="/products">
                             <button className='bg-black hover:bg-gray-800 text-white font-medium px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl transition-all duration-300 cursor-pointer shadow-md text-sm sm:text-base'>
                                 Shop Now
                             </button>
+                            </Link>
                         </div>
                     </div>
                      {/* Right Side Image / Model Showcase */}
