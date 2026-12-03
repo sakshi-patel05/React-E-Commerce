@@ -1,15 +1,30 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios'
+import api from '../api'
+import { useCart } from '../context/CartContext'
+import { useSearchParams } from 'react-router'
 
 const Products = () => {
     const [products, setProducts] = useState([])
+    const { addToCart, buyNow } = useCart()
+
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+    const [searchParams] = useSearchParams()
+    const search = searchParams.get('search') || ''
 
     useEffect(() => {
-        axios.get("https://dummyjson.com/products")
+        setLoading(true)
+        setError('')
+        api.get('/products', { params: { search, limit: search ? 100 : 30 } })
             .then((response) => {
                 setProducts(response.data.products)
             })
-    }, [])
+            .catch((err) => {
+                console.log(err)
+                setError('Products load nahi ho paye. Backend chal raha hai ya nahi check karo.')
+            })
+            .finally(() => setLoading(false))
+    }, [search])
 
     return (
         <section 
@@ -22,12 +37,18 @@ const Products = () => {
                     Our Store
                 </span>
                 <h2 className='text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mt-2.5 sm:mt-3 tracking-tight'>
-                    Featured Products
+                    {search ? `Results for "${search}"` : 'Featured Products'}
                 </h2>
                 <p className='text-gray-600 text-xs sm:text-sm md:text-base mt-1 sm:mt-1.5'>
                     Explore our latest collection of premium items.
                 </p>
             </div>
+
+            {loading && <p className='text-center text-gray-500 py-10'>Loading products...</p>}
+            {error && <p className='text-center text-red-600 py-10'>{error}</p>}
+            {!loading && !error && products.length === 0 && (
+                <p className='text-center text-gray-500 py-10'>Koi product nahi mila.</p>
+            )}
 
             {/* products grid - Mobile par exactly 2 columns */}
             <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6'>
@@ -77,10 +98,10 @@ const Products = () => {
 
                             {/* Two Buttons: Add to Cart & Buy Now */}
                             <div className='mt-3.5 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pt-2.5 border-t border-gray-100'>
-                                <button className='bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 cursor-pointer flex items-center justify-center'>
+                                <button onClick={() => addToCart(product)} className='bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 cursor-pointer flex items-center justify-center'>
                                     Add to Cart
                                 </button>
-                                <button className='bg-black hover:bg-amber-600 text-white font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm cursor-pointer flex items-center justify-center'>
+                                <button onClick={() => buyNow(product)} className='bg-black hover:bg-amber-600 text-white font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm cursor-pointer flex items-center justify-center'>
                                     Buy Now
                                 </button>
                             </div>

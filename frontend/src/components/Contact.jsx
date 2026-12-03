@@ -1,28 +1,49 @@
 import React, { useRef, useState } from 'react'
 import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi'
 import emailjs from '@emailjs/browser'
+import api from '../api'
 
 const Contact = () => {
     const form = useRef();
     const [status, setStatus] = useState("");
 
-    const sendEmail = (e) => {
+    const sendEmail = async (e) => {
         e.preventDefault();
+        const fd = new FormData(form.current);
+        setStatus("Sending...");
 
-        emailjs.sendForm(
-            'service_ngb8xhf', 
-            'template_cx79zre', 
-            form.current, 
-            'FG8hztFPVF3dVEe1D'
-        )
-        .then((result) => {
-            console.log(result.text);
+        let saved = false;
+        let emailSent = false;
+
+        // 1) Backend: database me save + tumhare Gmail par mail
+        try {
+            const { data } = await api.post('/contact', {
+                name: fd.get('from_name'),
+                email: fd.get('from_email'),
+                message: fd.get('message'),
+            });
+            saved = true;
+            emailSent = !!data.emailSent;
+        } catch (err) {
+            console.log('Backend error:', err);
+        }
+
+        // 2) Backend se mail nahi gayi to EmailJS backup try karo
+        if (!emailSent) {
+            try {
+                await emailjs.sendForm('service_ngb8xhf', 'template_cx79zre', form.current, 'FG8hztFPVF3dVEe1D');
+                emailSent = true;
+            } catch (err) {
+                console.log('EmailJS error:', err?.status, err?.text);
+            }
+        }
+
+        if (saved || emailSent) {
             setStatus("Message sent successfully!");
             form.current.reset();
-        }, (error) => {
-            console.log(error.text);
+        } else {
             setStatus("Failed to send message, please try again.");
-        });
+        }
     };
 
     return (

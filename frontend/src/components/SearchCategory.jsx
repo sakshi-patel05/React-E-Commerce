@@ -1,4 +1,4 @@
-import axios from 'axios'
+import api from '../api'
 import React, { useEffect, useState } from 'react'
 import categoriesData from '../data/categoryData'
 import { useNavigate } from 'react-router'
@@ -25,10 +25,10 @@ const SearchCategory = () => {
 
     // API data fetch
     useEffect(() => {
-        axios
-            .get("https://dummyjson.com/products/categories")
+        api
+            .get("/categories")
             .then((response) => {
-                setCategories(response.data)
+                setCategories(response.data.categories)
             })
             .catch((error) => {
                 console.log(error);

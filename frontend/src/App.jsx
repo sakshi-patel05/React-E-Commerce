@@ -9,6 +9,10 @@ import Products from './components/Products'
 import { Routes, Route, Outlet, useLocation } from 'react-router'
 import Home from './pages/Home'
 import ProductsDetails from './components/ProductsDetails'
+import { CartProvider } from './context/CartContext'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import Orders from './pages/Orders'
 
 // Ek chota component jo check karega ki footer dikhana hai ya nahi
 const LayoutWithFooter = () => {
@@ -22,6 +26,7 @@ const LayoutWithFooter = () => {
 
 const App = () => {
   return (
+    <CartProvider>
     <div className='min-h-screen bg-[#F7F2EC] scroll-smooth'>
       <Navbar />
 
@@ -32,6 +37,9 @@ const App = () => {
           <Route path="/products" element={<Products />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/orders" element={<Orders />} />
           
           <Route path='/categories' element={<Outlet/>}>
             <Route index element={<SearchCategory/>}/>
@@ -42,6 +50,7 @@ const App = () => {
         <Route path='/categories/:id' element={<ProductsDetails />} />
       </Routes>
     </div>
+    </CartProvider>
   )
 }
 

@@ -1,10 +1,12 @@
-import axios from 'axios';
+import api from '../api'
+import { useCart } from '../context/CartContext';
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
 const ProductsDetails = () => {
     const { id } = useParams()
     const [products, setProducts] = useState([]);
+    const { addToCart, buyNow } = useCart()
     const [loading, setLoading] = useState(true);
 
     const colors = [
@@ -22,8 +24,8 @@ const ProductsDetails = () => {
 
     useEffect(() => {
         setLoading(true);
-        axios
-            .get(`https://dummyjson.com/products/category/${id}`)
+        api
+            .get(`/products/category/${id}`)
             .then((response) => {
                 setProducts(response.data.products);
                 setLoading(false);
@@ -94,10 +96,10 @@ const ProductsDetails = () => {
 
                             {/* Buttons: Add to Cart & Buy Now */}
                             <div className='mt-3 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2.5 pt-2.5 sm:pt-3 border-t border-gray-100'>
-                                <button className='bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 cursor-pointer flex items-center justify-center'>
+                                <button onClick={() => addToCart(product)} className='bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 cursor-pointer flex items-center justify-center'>
                                     Add to Cart
                                 </button>
-                                <button className='bg-black hover:bg-amber-600 text-white font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm cursor-pointer flex items-center justify-center'>
+                                <button onClick={() => buyNow(product)} className='bg-black hover:bg-amber-600 text-white font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2.5 px-1 sm:px-3 rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm cursor-pointer flex items-center justify-center'>
                                     Buy Now
                                 </button>
                             </div>
