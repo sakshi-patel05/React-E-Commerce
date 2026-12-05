@@ -22,7 +22,6 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, cb) => {
-      // origin undefined = Postman / server-to-server
       if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
       cb(new Error(`CORS: ${origin} allowed nahi hai`));
     },
